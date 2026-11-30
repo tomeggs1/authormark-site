@@ -3,61 +3,349 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AuthorMark – Author book checklists</title>
-<meta name="description" content="AuthorMark is a checklist for the authors you collect. Mark the books you own and have read.">
+<title>AuthorMark – A reading checklist for the authors you collect</title>
+<meta name="description" content="AuthorMark lists every book by your favorite authors in publication order. Track what you own, read, listen to and watch. For iPhone and iPad.">
+<meta property="og:title" content="AuthorMark – A reading checklist for the authors you collect">
+<meta property="og:description" content="Every book by your favorite authors, in publication order. Track what you own, read, listen to and watch.">
+<meta property="og:image" content="images/icon.png">
+<link rel="icon" type="image/png" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
 <style>
-  :root { color-scheme: light dark; --text: #1d1d1f; --muted: #5f6368; --bg: #fbfaf7; --accent: #0f766e; --rule: #e3e0d8; }
-  @media (prefers-color-scheme: dark) { :root { --text: #f2f2f2; --muted: #a8abb0; --bg: #17191a; --accent: #5eead4; --rule: #2e3234; } }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-  main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
-  h1 { font: 700 2.4rem/1.2 Georgia, "Times New Roman", serif; margin: 0 0 .25rem; }
-  h2 { font-size: 1.15rem; margin: 2.2rem 0 .5rem; }
-  .tagline { color: var(--muted); font-size: 1.2rem; margin: 0 0 2rem; }
-  ul { padding-left: 1.2rem; }
-  li { margin: .4rem 0; }
-  a { color: var(--accent); }
-  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
+  :root {
+    color-scheme: light dark;
+    --text: #1b2224;
+    --muted: #5b6669;
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --rule: #e3e0d8;
+    --teal: #0f766e;
+    --teal-deep: #0b4f55;
+    --teal-ink: #0a3f45;
+    --amber: #e08a00;
+    --amber-soft: #f8e6c6;
+    --shadow: 0 20px 50px -20px rgba(11, 79, 85, .45), 0 4px 14px rgba(0, 0, 0, .08);
+    --bezel: #101415;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #f0f2f2;
+      --muted: #a2adb0;
+      --bg: #101516;
+      --surface: #182022;
+      --rule: #2a3436;
+      --teal: #5fd4c8;
+      --amber: #f5ae3a;
+      --amber-soft: #3a2c10;
+      --shadow: 0 20px 50px -20px rgba(0, 0, 0, .8), 0 4px 14px rgba(0, 0, 0, .4);
+      --bezel: #2a3234;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--teal); }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+  .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--amber); margin: 0 0 .75rem; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.15; margin: 0; }
+  h2 { font-size: clamp(1.8rem, 3.2vw, 2.4rem); margin-bottom: 1rem; }
+  h3 { font-size: 1.25rem; margin-bottom: .4rem; }
+  p { margin: 0 0 1rem; }
+
+  /* Nav */
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0; }
+  .brand { display: flex; align-items: center; gap: .65rem; font: 700 1.25rem Georgia, serif; color: var(--text); text-decoration: none; }
+  .brand img { width: 36px; height: 36px; border-radius: 8px; }
+  .nav-links { display: flex; gap: 1.5rem; font-size: .95rem; }
+  .nav-links a { color: var(--muted); text-decoration: none; }
+  .nav-links a:hover { color: var(--teal); }
+  @media (max-width: 38rem) { .nav-links a:not(.keep) { display: none; } }
+
+  /* Hero */
+  .hero { background: linear-gradient(160deg, var(--teal-deep) 0%, var(--teal-ink) 100%); color: #fff; overflow: hidden; }
+  .hero .nav .brand, .hero .nav-links a { color: #fff; }
+  .hero .nav-links a { opacity: .8; }
+  .hero .nav-links a:hover { opacity: 1; color: #fff; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items: center; padding: 3rem 0 0; }
+  .hero h1 { font-size: clamp(2.4rem, 5.2vw, 3.8rem); margin-bottom: 1.1rem; }
+  .hero h1 em { font-style: normal; color: #ffc15a; }
+  .hero .lede { font-size: 1.2rem; max-width: 32rem; color: rgba(255,255,255,.86); margin-bottom: 1.75rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .9rem; }
+  .btn { display: inline-flex; align-items: center; gap: .55rem; padding: .8rem 1.4rem; border-radius: 12px; font-weight: 600; text-decoration: none; font-size: 1rem; line-height: 1.2; }
+  .btn-primary { background: #fff; color: #0a3f45; }
+  .btn-primary:hover { background: #ffe9c2; }
+  .btn-ghost { border: 1.5px dashed rgba(255,255,255,.45); color: rgba(255,255,255,.85); cursor: default; }
+  .btn small { display: block; font-size: .7rem; font-weight: 500; opacity: .75; letter-spacing: .04em; }
+  .btn svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+  .fine { font-size: .88rem; color: rgba(255,255,255,.65); margin: 0; }
+  .hero-shots { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 34rem; }
+  .hero-shots .phone { position: absolute; bottom: -3rem; }
+  .hero-shots .phone.back { transform: translateX(-62%) rotate(-5deg) scale(.88); opacity: .95; }
+  .hero-shots .phone.front { transform: translateX(18%); z-index: 2; }
+  @media (max-width: 52rem) {
+    .hero-grid { grid-template-columns: 1fr; text-align: center; padding-top: 1.5rem; }
+    .hero .lede { margin-left: auto; margin-right: auto; }
+    .cta { justify-content: center; }
+    .hero-shots { height: 28rem; }
+  }
+
+  /* Phone frame */
+  .phone { width: 15.5rem; border-radius: 2.4rem; border: .5rem solid var(--bezel); background: var(--bezel); box-shadow: var(--shadow); overflow: hidden; }
+  .phone img { border-radius: 1.9rem; width: 100%; height: auto; }
+  .tablet { border-radius: 1.5rem; border: .55rem solid var(--bezel); background: var(--bezel); box-shadow: var(--shadow); overflow: hidden; }
+  .tablet img { border-radius: .9rem; width: 100%; height: auto; }
+
+  /* Feature rows */
+  section { padding: 5rem 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .row + .row { margin-top: 6rem; }
+  .row.flip .copy { order: 2; }
+  .row .shot { display: flex; justify-content: center; }
+  .row .shot .phone { width: 16.5rem; }
+  .copy p { color: var(--muted); font-size: 1.08rem; }
+  .copy ul { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+  .copy li { position: relative; padding-left: 1.7rem; margin: .55rem 0; }
+  .copy li::before { content: ""; position: absolute; left: 0; top: .5em; width: .8rem; height: .8rem; border-radius: 3px; background: var(--teal); }
+  .copy li.a::before { background: var(--amber); }
+  .pill { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 999px; background: var(--amber-soft); color: var(--amber); margin-left: .5rem; vertical-align: middle; }
+  @media (max-width: 52rem) {
+    .row { grid-template-columns: 1fr; gap: 2.5rem; }
+    .row.flip .copy { order: 0; }
+    .row + .row { margin-top: 4rem; }
+  }
+
+  /* iPad band */
+  .band { background: var(--surface); border-block: 1px solid var(--rule); text-align: center; }
+  .band .tablet { max-width: 42rem; margin: 2.5rem auto 0; }
+  .band .intro { max-width: 38rem; margin: 0 auto; color: var(--muted); font-size: 1.1rem; }
+
+  /* Everything else grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 18px; padding: 1.5rem; }
+  .card p { color: var(--muted); margin: 0; font-size: .98rem; }
+  .card .mark { width: 2.4rem; height: 2.4rem; border-radius: 10px; display: grid; place-items: center; background: var(--teal); color: #fff; font-weight: 700; margin-bottom: 1rem; }
+  .card .mark.a { background: var(--amber); }
+  .center { text-align: center; max-width: 40rem; margin-inline: auto; }
+  .center p { color: var(--muted); font-size: 1.1rem; }
+
+  /* Pricing */
+  .tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem; max-width: 52rem; margin-inline: auto; }
+  .tier { background: var(--surface); border: 1px solid var(--rule); border-radius: 22px; padding: 2rem; }
+  .tier.pro { border: 2px solid var(--amber); }
+  .tier h3 { font-size: 1.5rem; }
+  .tier .price { color: var(--muted); font-size: .95rem; margin-bottom: 1.2rem; }
+  .tier ul { list-style: none; padding: 0; margin: 0; }
+  .tier li { padding: .5rem 0 .5rem 1.7rem; position: relative; border-top: 1px solid var(--rule); font-size: .98rem; }
+  .tier li::before { content: "✓"; position: absolute; left: 0; color: var(--teal); font-weight: 700; }
+  .tier.pro li::before { color: var(--amber); }
+  @media (max-width: 44rem) { .tiers { grid-template-columns: 1fr; } }
+
+  /* Authors */
+  .authors { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 2rem; }
+  .authors span { font: 600 1.1rem Georgia, serif; padding: .6rem 1.2rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; }
+  .more { margin-top: 1.75rem; color: var(--muted); }
+
+  /* Footer */
+  footer { background: var(--teal-ink); color: rgba(255,255,255,.75); padding: 3rem 0 2.5rem; font-size: .93rem; }
+  footer a { color: #fff; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; }
+  .foot .brand { color: #fff; margin-bottom: .6rem; }
+  .foot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+  .legal { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.18); font-size: .85rem; color: rgba(255,255,255,.6); }
 </style>
 </head>
 <body>
-<main>
-  <h1>AuthorMark</h1>
-  <p class="tagline">A reading checklist for the authors you collect.</p>
 
-  <p>AuthorMark lists every book by an author, in the order they were published. Tick off the ones you own and the ones you've read, and see at a glance what's still missing from your shelf.</p>
+<header class="hero">
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="#top"><img src="images/icon.png" alt="" width="36" height="36">AuthorMark</a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Free &amp; Pro</a>
+        <a href="#authors">Authors</a>
+        <a class="keep" href="#support">Support</a>
+      </div>
+    </nav>
 
-  <h2>Free</h2>
-  <ul>
-    <li>Complete book lists for each author</li>
-    <li>Own and Read checkmarks</li>
-    <li>Filter, sort and switch between list and card views</li>
-  </ul>
+    <div class="hero-grid" id="top">
+      <div>
+        <h1>A reading checklist for the authors <em>you collect.</em></h1>
+        <p class="lede">Every book by your favorite authors, in the order they were published. Mark what you own, read, listen to and watch, and see at a glance what's still missing from your shelf.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://apps.apple.com/us/app/authormark/id6828994747">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.9-.8-3.1-.8-1.6 0-3.1.9-3.9 2.4-1.7 2.9-.4 7.2 1.2 9.5.8 1.2 1.7 2.4 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.1.8 1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.7-1-2.7-4.1zM14.1 5.7c.6-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.200-.5 2.800-1.300z"/></svg>
+            <span><small>Download on the</small>App Store</span>
+          </a>
+          <span class="btn btn-ghost" aria-label="Android version coming soon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18c0 .6.4 1 1 1h1v3a1.500 1.500 0 0 0 3 0v-3h1v3a1.500 1.500 0 0 0 3 0v-3h1c.6 0 1-.4 1-1V8H7v10zM3.500 8A1.500 1.500 0 0 0 2 9.500v6a1.500 1.500 0 0 0 3 0v-6A1.500 1.500 0 0 0 3.500 8zm17 0A1.500 1.500 0 0 0 19 9.500v6a1.500 1.500 0 0 0 3 0v-6A1.500 1.500 0 0 0 20.500 8zM15.500 2.200l1.200-1.200a.4.4 0 0 0-.6-.6l-1.300 1.300A5 5 0 0 0 12 1.200c-.9 0-1.800.2-2.700.6L8 .5a.4.4 0 0 0-.6.6l1.200 1.200A5.200 5.200 0 0 0 7 7h10a5.200 5.200 0 0 0-1.500-4.800zM10 5.200a.6.600 0 1 1 0-1.200.6.600 0 0 1 0 1.200zm4 0a.6.600 0 1 1 0-1.200.6.600 0 0 1 0 1.200z"/></svg>
+            <span><small>Android</small>Coming soon</span>
+          </span>
+        </div>
+        <p class="fine">For iPhone and iPad. Free to download.</p>
+      </div>
 
-  <h2>AuthorMark Pro (one-time purchase)</h2>
-  <ul>
-    <li>Star ratings, notes and the date you last read each book</li>
-    <li>Track your copies: edition, signed, when you got it and what you paid</li>
-    <li>Collection summaries for each author</li>
-    <li>Print your checklist</li>
-    <li>Send feedback and request new authors</li>
-  </ul>
+      <div class="hero-shots">
+        <div class="phone back"><img src="images/phone-list.jpg" alt="AuthorMark showing Stephen King's books as a checklist with Own and Read checkboxes" width="640" height="1391"></div>
+        <div class="phone front"><img src="images/phone-cards.jpg" alt="AuthorMark showing books as cards with covers, star ratings and Own and Read buttons" width="640" height="1391"></div>
+      </div>
+    </div>
+  </div>
+</header>
 
-    <h2>Currently supported Authors</h2>
-  <ul>
-    <li>Stephen King</li>
-    <li>John Grisham</li>
-    <li>Ruth Ware</li>
-  </ul>
+<main id="features">
+  <section>
+    <div class="wrap">
+      <div class="row">
+        <div class="copy">
+          <p class="eyebrow">The checklist</p>
+          <h2>Every book, in order.</h2>
+          <p>Pick an author and see their complete bibliography, from the first novel to the latest release. Tap to mark each book as owned or read, and watch your progress build.</p>
+          <ul>
+            <li>Complete lists, including collections and books published under other names</li>
+            <li>Switch between a compact checklist and cover cards</li>
+            <li>Filter and sort to find what you're missing</li>
+            <li>Series and co-authors shown right in the list</li>
+          </ul>
+        </div>
+        <div class="shot"><div class="phone"><img src="images/phone-list.jpg" alt="Checklist view of Stephen King's books" width="640" height="1391" loading="lazy"></div></div>
+      </div>
 
-  <h2>Support</h2>
-  <p>Questions, bug reports or an author you'd like added? Email <a href="mailto:AuthorMark.feedback@gmail.com">AuthorMark.feedback@gmail.com</a>. Pro readers can also send feedback from inside the app.</p>
+      <div class="row flip">
+        <div class="copy">
+          <p class="eyebrow">Beyond the page</p>
+          <h2>Listen. Watch. Keep track.</h2>
+          <p>Plenty of favorite books are also audiobooks, films and shows. Mark an audiobook as heard, then tick off each film or series adapted from it, with a progress count when a book has several.</p>
+          <ul>
+            <li class="a">Curated lists of film and TV adaptations</li>
+            <li class="a">Own, Read, Listen and Watch for every book</li>
+            <li class="a">Ratings, notes and the date you last read each book</li>
+          </ul>
+        </div>
+        <div class="shot"><div class="phone"><img src="images/phone-detail.jpg" alt="A book's detail page with Own, Read, Listen and Watch buttons and a list of film and miniseries adaptations" width="640" height="1391" loading="lazy"></div></div>
+      </div>
 
-  <h2>Privacy</h2>
-  <p>Your collection stays on your device and in your own iCloud account. Read the <a href="privacy.html">privacy policy</a>.</p>
+      <div class="row">
+        <div class="copy">
+          <p class="eyebrow">Your collection <span class="pill">Pro</span></p>
+          <h2>See the whole shelf at a glance.</h2>
+          <p>A summary for each author shows how much you own and have read, your copies, your average rating, and progress through every series. One tap shows the books you own but haven't read yet.</p>
+          <ul>
+            <li>Owned, read, watched and average rating</li>
+            <li>Series completion, so you can see what's missing</li>
+            <li>Print your checklist to take to the bookstore</li>
+          </ul>
+        </div>
+        <div class="shot"><div class="phone"><img src="images/phone-summary.jpg" alt="Collection Summary for Stephen King showing owned, read, copies, average rating and series completion" width="640" height="1391" loading="lazy"></div></div>
+      </div>
+    </div>
+  </section>
 
-  <footer>
-    AuthorMark is not affiliated with, or endorsed by, any author or publisher. Book lists are compiled from public information and may contain mistakes.
-  </footer>
+  <section class="band">
+    <div class="wrap">
+      <p class="eyebrow">iPhone and iPad</p>
+      <h2>Made for the big screen, too.</h2>
+      <p class="intro">On iPad, your checklist and cards use the extra room, and your collection syncs between your devices through your own iCloud account.</p>
+      <div class="tablet"><img src="images/ipad-summary.jpg" alt="AuthorMark on iPad showing a Collection Summary over a grid of book cards" width="1200" height="1600" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="center">
+        <p class="eyebrow">And more</p>
+        <h2>The details collectors care about.</h2>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="mark">+</div><h3>Add your own books</h3><p>Missing a book, or one that isn't published yet? Add it yourself and track it with the rest.</p></div>
+        <div class="card"><div class="mark a">★</div><h3>Track your copies <span class="pill">Pro</span></h3><p>Pick the edition and its cover, then note whether it's signed, when you got it and what you paid.</p></div>
+        <div class="card"><div class="mark">⌂</div><h3>Private by design</h3><p>No accounts, ads or tracking. Your collection stays on your device and in your own iCloud.</p></div>
+        <div class="card"><div class="mark a">✎</div><h3>Notes and dates <span class="pill">Pro</span></h3><p>Write down your thoughts on any book and record when you last read or listened to it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="band">
+    <div class="wrap">
+      <div class="center">
+        <p class="eyebrow">Free &amp; Pro</p>
+        <h2>The catalog is always free.</h2>
+        <p>Use AuthorMark for as long as you like without paying. If you want to go deeper, Pro is a one-time purchase, with no subscription.</p>
+      </div>
+      <div class="tiers">
+        <div class="tier">
+          <h3>AuthorMark</h3>
+          <div class="price">Free</div>
+          <ul>
+            <li>Complete book lists for every author</li>
+            <li>Own and Read checkmarks</li>
+            <li>Filter, sort, list and card views</li>
+            <li>Add your own books</li>
+            <li>Sync across your devices with iCloud</li>
+          </ul>
+        </div>
+        <div class="tier pro">
+          <h3>AuthorMark Pro</h3>
+          <div class="price">One-time purchase</div>
+          <ul>
+            <li>Star ratings, notes and last-read dates</li>
+            <li>Track films and shows adapted from each book</li>
+            <li>Track your copies: edition, signed, price and date</li>
+            <li>Cover art of the copy you own</li>
+            <li>Collection summaries and series progress</li>
+            <li>Print your checklist</li>
+            <li>Send feedback and request authors from the app</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="authors">
+    <div class="wrap center">
+      <p class="eyebrow">Authors</p>
+      <h2>Authors in the catalog.</h2>
+      <p>New authors are added with each update.</p>
+      <div class="authors">
+        <span>Stephen King</span>
+        <span>John Grisham</span>
+        <span>Ruth Ware</span>
+        <span>Joe Hill</span>
+        <span>Owen King</span>
+      </div>
+      <p class="more">Want someone added? <a href="mailto:AuthorMark.feedback@gmail.com?subject=Author%20request">Send a request</a>.</p>
+    </div>
+  </section>
 </main>
+
+<footer id="support">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#top"><img src="images/icon.png" alt="" width="36" height="36">AuthorMark</a>
+        <p>A reading checklist for the authors you collect.</p>
+      </div>
+      <div>
+        <ul>
+          <li><strong style="color:#fff">Support</strong></li>
+          <li>Questions, bug reports or author requests:</li>
+          <li><a href="mailto:AuthorMark.feedback@gmail.com">AuthorMark.feedback@gmail.com</a></li>
+          <li>Pro readers can also send feedback from inside the app.</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li><strong style="color:#fff">More</strong></li>
+          <li><a href="https://apps.apple.com/us/app/authormark/id6828994747">App Store</a></li>
+          <li><a href="privacy.html">Privacy policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">AuthorMark is not affiliated with, or endorsed by, any author or publisher. Book lists are compiled from public information and may contain mistakes. Apple and App Store are trademarks of Apple Inc. Android is a trademark of Google LLC.</p>
+  </div>
+</footer>
+
 </body>
 </html>
